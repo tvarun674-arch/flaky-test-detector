@@ -1,0 +1,17 @@
+name: Verify detector
+on: [push, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python detect.py test_demo.py::test_simulated_flaky 6
+      - run: python -c "import json; from collections import Counter; assert Counter(x['status'] for x in json.load(open('results.json'))) == {'pass':3,'fail':3}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detector-results
+          path: results.json
